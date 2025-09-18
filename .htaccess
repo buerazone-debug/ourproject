@@ -1,0 +1,43 @@
+RewriteEngine On
+RewriteBase /
+
+Options All -Indexes
+
+php_value date.timezone 'Asia/Manila'
+
+php_flag output_buffering On
+php_flag display_errors On
+
+# Directory Index
+DirectoryIndex public/index.php
+
+### Redirect to www
+<IfModule mod_rewrite.c>	
+	RewriteCond %{HTTP_HOST} !^www\. [NC]
+	RewriteRule (.*) https://www.%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+</IfModule>
+
+### Dynamic Route
+<IfModule mod_rewrite.c>
+    Options +FollowSymLinks
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteCond %{REQUEST_FILENAME} !-d
+    RewriteRule ^(.*)$ /public/index.php?route=$1 [L,QSA]
+</IfModule>
+
+# Cache-Control
+<IfModule mod_headers.c>
+    <FilesMatch "\.(css|js)$">
+        Header set Cache-Control "max-age=31536000, public"
+    </FilesMatch>
+</IfModule>
+
+
+
+# DEVMODE
+# DISABLE CACHING
+<IfModule mod_headers.c>
+  Header set Cache-Control "no-store, no-cache, must-revalidate, max-age=0"
+  Header set Pragma "no-cache"
+  Header set Expires 0
+</IfModule>
